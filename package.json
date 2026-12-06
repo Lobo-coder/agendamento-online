@@ -1,0 +1,49 @@
+{
+  "name": "agendamento-online",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/migrate.mjs && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo:reset": "node -e \"require('fs').rmSync('.data',{recursive:true,force:true})\"",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "prints": "node scripts/prints.mjs",
+    "demo:agendamentos": "node --env-file-if-exists=.env.local scripts/demo-agendamentos.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.0",
+    "@number-flow/react": "^0.5.10",
+    "@vercel/blob": "^2.8.2",
+    "framer-motion": "^12.43.0",
+    "lucide-react": "^1.56.0",
+    "next": "16.4.2",
+    "next-auth": "^5.0.0-beta.32",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "swiper": "^12.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.9",
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.2",
+    "playwright-core": "^1.64.1",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^5.0.4"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    }
+  }
+}

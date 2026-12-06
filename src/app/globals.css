@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/* ==================================================================
+   MARCA DO CLIENTE: troque só este bloco para cada negócio.
+   --primary é a cor principal (botões, destaques); --accent, o detalhe.
+   O resto da paleta acompanha.
+   ================================================================== */
+:root {
+  /* Base (vitrine de exemplo): neutra de propósito, azul-ardósia sobre off-white. Cada cliente tem a sua. */
+  --primary: #2f4a5c;
+  --primary-hover: #223847;
+  --primary-soft: #e6edf1;
+  --accent: #c9a36a;
+  --bg: #f6f5f2;
+  --surface-2: #eceae5;
+  --line: #dedbd4;
+  --ink: #1d2328;
+  --muted: #5a636b;
+  /* fundo escuro das faixas (galeria, rodapé) */
+  --night: #1b2329;
+  --night-2: #26313a;
+}
+/* ================================================================== */
+
+:root {
+  /* Cores de estado e do WhatsApp: todas com contraste ≥ 4,5. */
+  --surface: #ffffff;
+  --success: #356b4e;
+  --success-soft: #e4f1e9;
+  --danger: #a63b36;
+  --danger-soft: #f9e4e2;
+  --warn: #83591a;
+  --warn-soft: #f8edd6;
+  --whatsapp: #188447;
+  --whatsapp-hover: #126b39;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-hover: var(--whatsapp-hover);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-title, var(--font-body)), ui-sans-serif, system-ui, sans-serif;
+  --shadow-soft: 0 1px 2px rgb(29 35 40 / 0.04), 0 8px 24px -8px rgb(29 35 40 / 0.1);
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* Títulos que recebem foco por código (início de cada etapa da reserva) não são controles: sem anel. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* Números de preço e horário alinhados em coluna. */
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Toques premium ---------- */
+
+/* Granulado de papel/tinta por cima das faixas escuras. */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Traços desenhando-se sozinhos, traço a traço, no topo. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.animate-draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 3.5s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
+}
+
+/* Texto em volta do logo, girando devagar. */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 40s linear infinite;
+}
+
+/* Faixa que corre sem parar. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+/* Fotos dos trabalhos: aproximam devagar ao passar o mouse. */
+.work-photo {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .work-photo {
+  transform: scale(1.05);
+}
+
+/* Carrossel (Swiper): bolinhas na cor da marca. */
+.carrossel .swiper-pagination-bullet {
+  background: var(--primary);
+}

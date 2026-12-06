@@ -1,0 +1,73 @@
+# Backup semanal do banco (Neon): pg_dump, criptografado com senha, guardado por 90 dias.
+#
+# Precisa de 2 segredos do repositório (Settings > Secrets and variables > Actions):
+#   DATABASE_URL_UNPOOLED  connection string DIRETA do Neon (a "unpooled", sem -pooler no endereço; mesmo nome da Vercel)
+#   BACKUP_PASSPHRASE  senha para abrir o backup (guarde também fora do GitHub: sem ela o arquivo não abre)
+#
+# Rodar à mão: Actions > "Backup semanal do banco" > Run workflow.
+# Como restaurar: docs/BACKUP.md.
+name: Backup semanal do banco
+
+on:
+  schedule:
+    - cron: "0 7 * * 0" # domingo, 07:00 UTC (04:00 em Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    # Na base e no repositório de portfólio não há banco nem segredos: pula em vez de falhar todo domingo.
+    # Nas cópias de cada cliente o nome do repositório é outro, e o backup roda normalmente.
+    if: github.repository != 'Lobo-coder/base-agendamento' && github.repository != 'Lobo-coder/agendamento-online'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Conferir os segredos
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          [ -n "$DATABASE_URL" ] || { echo "::error::Falta o segredo DATABASE_URL_UNPOOLED."; exit 1; }
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::Falta o segredo BACKUP_PASSPHRASE."; exit 1; }
+          [ "${#BACKUP_PASSPHRASE}" -ge 16 ] || { echo "::error::BACKUP_PASSPHRASE precisa ter pelo menos 16 caracteres."; exit 1; }
+
+      # O cliente tem que ser da mesma versão do servidor ou mais novo.
+      - name: Instalar o cliente do PostgreSQL 18
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
+
+      - name: Gerar e criptografar o backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          nome="backup-$(date -u +%Y-%m-%d)"
+          /usr/lib/postgresql/18/bin/pg_dump --dbname="$DATABASE_URL" --format=custom --no-owner --no-privileges --file="$nome.dump"
+
+          # O arquivo precisa abrir e ter as tabelas de verdade (senão o backup "deu certo" mas está vazio).
+          /usr/lib/postgresql/18/bin/pg_restore --list "$nome.dump" > conteudo.txt
+          for tabela in agendamentos clientes servicos configuracoes; do
+            grep -q "TABLE DATA public $tabela " conteudo.txt || { echo "::error::O backup não tem a tabela $tabela."; exit 1; }
+          done
+
+          # A senha entra por stdin: não aparece na lista de processos nem no log.
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            --output "$nome.dump.gpg" "$nome.dump" <<< "$BACKUP_PASSPHRASE"
+          rm -f "$nome.dump" conteudo.txt
+          ls -l "$nome.dump.gpg"
+
+      - name: Guardar por 90 dias
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-banco
+          path: "*.dump.gpg"
+          retention-days: 90
+          if-no-files-found: error
